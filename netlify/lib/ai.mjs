@@ -23,7 +23,10 @@ async function askJson({ system, user, maxTokens = 1200 }) {
   const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
-  if (start === -1 || end <= start) throw new Error("Model did not return JSON");
+  if (start === -1 || end <= start) {
+    const types = msg.content.map((b) => b.type).join(",");
+    throw new Error(`Model did not return JSON (stop=${msg.stop_reason}; blocks=${types}; text=${JSON.stringify(text.slice(0, 200))})`);
+  }
   return JSON.parse(text.slice(start, end + 1));
 }
 
