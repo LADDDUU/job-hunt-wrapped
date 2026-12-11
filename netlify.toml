@@ -1,0 +1,22 @@
+[build]
+  publish = "public"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Pretty URLs for the share pages
+[[redirects]]
+  from = "/w/*"
+  to = "/wrap.html"
+  status = 200
+
+[[redirects]]
+  from = "/ghost-report"
+  to = "/report.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

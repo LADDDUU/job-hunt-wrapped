@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Hunt Wrapped 2026</title>
+  <meta name="description" content="Your year of applications, ghostings and interviews, wrapped into a story you can actually laugh at. Roast or hype mode." />
+  <meta property="og:title" content="Job Hunt Wrapped 2026" />
+  <meta property="og:description" content="Your year of applications, ghostings and interviews, wrapped. Roast me or hype me." />
+  <meta name="theme-color" content="#14111f" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="logo" href="/"><span class="logo-mark">🎁</span> Job Hunt Wrapped</a>
+      <div class="nav-links"><a href="/ghost-report">👻 Ghost Report</a></div>
+    </nav>
+
+    <header class="hero">
+      <div class="stickers" aria-hidden="true">
+        <div class="sticker" style="--r:6deg; right:2%; top:40px; background:var(--pink)">👻 Ghosted<small>no reply since March</small></div>
+        <div class="sticker" style="--r:-7deg; right:16%; top:210px; background:var(--lime); animation-delay:-2s">"We'll keep your CV on file"<small>you, 46 times</small></div>
+        <div class="sticker" style="--r:4deg; right:4%; top:330px; background:var(--cyan); animation-delay:-4s">🎉 Offer!<small>finally</small></div>
+      </div>
+      <h1>Your job hunt,<br /><span class="hl">Wrapped.</span></h1>
+      <p class="lead">All those applications, ghostings and "unfortunately"s deserve a recap. Turn your 2026 job search into a story you can share, laugh at and learn from.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#make">Wrap my year →</a>
+        <a class="btn btn-ghost" href="/ghost-report">See the Global Ghost Report</a>
+      </div>
+      <div class="live-strip" id="liveStrip" aria-live="polite"></div>
+    </header>
+
+    <section class="how" aria-label="How it works">
+      <div class="how-card" style="background:var(--lime)"><div class="n">01</div><h3>Drop your numbers</h3><p>Type them in, or paste your messy tracker and AI fills the form for you.</p></div>
+      <div class="how-card" style="background:var(--pink)"><div class="n">02</div><h3>Roast or hype?</h3><p>Pick your mood. Get a funny tap-through story of your year.</p></div>
+      <div class="how-card" style="background:var(--cyan)"><div class="n">03</div><h3>Share + compare</h3><p>See how you stack up against every other hunter. Download your story card.</p></div>
+    </section>
+
+    <section class="panel" id="make">
+      <h2>Let's wrap your year</h2>
+      <p class="sub">Rough numbers are fine. Nobody's auditing your spreadsheet.</p>
+
+      <form id="wrapForm" novalidate>
+        <div class="step-label">1 · Pick your mood</div>
+        <div class="tone-toggle" role="radiogroup" aria-label="Tone">
+          <div><input type="radio" name="tone" id="toneRoast" value="roast" checked /><label for="toneRoast"><strong>🔥 Roast me</strong><span>Brutally funny. Recruiters catch strays.</span></label></div>
+          <div><input type="radio" name="tone" id="toneHype" value="hype" /><label for="toneHype"><strong>🎉 Hype me</strong><span>Your loudest cheerleader, still funny.</span></label></div>
+        </div>
+
+        <div class="step-label">2 · Your numbers</div>
+        <details class="paste-box" id="pasteBox">
+          <summary>Have a messy tracker or notes? Paste it and AI fills the form</summary>
+          <label class="sr-only" for="pasteText">Paste your notes</label>
+          <textarea id="pasteText" maxlength="12000" placeholder="e.g. copy your Excel/Notion tracker, or just write: applied to ~60 places since Feb, Deloitte never replied, 8 interviews, 1 offer from a startup in Lyon, longest wait was 2 months…"></textarea>
+          <div class="paste-actions">
+            <button type="button" class="btn btn-dark" id="parseBtn">✨ Fill the form for me</button>
+            <span class="paste-status" id="pasteStatus"></span>
+          </div>
+        </details>
+
+        <div class="grid" style="margin-top:16px">
+          <div class="field"><label for="applications">Applications sent</label><input id="applications" name="applications" type="number" inputmode="numeric" min="1" max="5000" placeholder="64" required /></div>
+          <div class="field"><label for="heardBack">Heard back <em>any reply at all</em></label><input id="heardBack" name="heardBack" type="number" inputmode="numeric" min="0" max="5000" placeholder="22" required /></div>
+          <div class="field"><label for="rejections">Rejections</label><input id="rejections" name="rejections" type="number" inputmode="numeric" min="0" max="5000" placeholder="15" required /></div>
+          <div class="field"><label for="interviews">Interviews <em>rounds you attended</em></label><input id="interviews" name="interviews" type="number" inputmode="numeric" min="0" max="5000" placeholder="7" required /></div>
+          <div class="field"><label for="offers">Offers</label><input id="offers" name="offers" type="number" inputmode="numeric" min="0" max="100" placeholder="1" required /></div>
+          <div class="field"><label for="longestWaitDays">Longest wait for a reply <em>days, optional</em></label><input id="longestWaitDays" name="longestWaitDays" type="number" inputmode="numeric" min="0" max="730" placeholder="58" /></div>
+          <div class="field"><label for="monthsSearching">Months searching <em>optional</em></label><input id="monthsSearching" name="monthsSearching" type="number" inputmode="numeric" min="1" max="36" placeholder="9" /></div>
+        </div>
+        <div class="ghost-calc" aria-live="polite"><span>👻</span><div><b id="ghostCount">0</b> applications never got a reply. <span id="ghostPct"></span></div></div>
+
+        <div class="step-label">3 · The juicy bits <span style="color:#8a829c; text-transform:none; letter-spacing:0; font-weight:600">(optional, makes it funnier)</span></div>
+        <div class="grid">
+          <div class="field"><label for="displayName">First name or nickname</label><input id="displayName" name="displayName" maxlength="30" placeholder="Swaroop" autocomplete="given-name" /></div>
+          <div class="field"><label for="targetRole">What were you hunting for?</label><input id="targetRole" name="targetRole" maxlength="50" placeholder="Finance internships in Paris" /></div>
+          <div class="field"><label for="ghostedBy">Company that ghosted you hardest</label><input id="ghostedBy" name="ghostedBy" maxlength="50" placeholder="A Big Four firm" /><div class="hint">Appears on your shareable story.</div></div>
+          <div class="field" style="grid-column:1/-1"><label for="weirdestQuestion">Weirdest interview question</label><input id="weirdestQuestion" name="weirdestQuestion" maxlength="140" placeholder="If you were a spreadsheet, which formula would you be?" /></div>
+          <div class="field" style="grid-column:1/-1"><label for="proudestMoment">Proudest moment of the hunt</label><input id="proudestMoment" name="proudestMoment" maxlength="140" placeholder="Got through a 5-round case interview on 3 hours of sleep" /></div>
+        </div>
+
+        <label class="check"><input type="checkbox" id="includeInReport" checked /><span>Add my <b>anonymous numbers</b> to the Global Ghost Report so others can see they're not alone. Names and text are never shown there.</span></label>
+
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="submit-row">
+          <button class="btn btn-primary" type="submit" id="submitBtn">Wrap my year →</button>
+          <p class="privacy">No login. Your Wrapped gets a private-ish link that only people you share it with will see, and you can delete it anytime from this device.</p>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="loading" id="loading" role="status" aria-live="assertive">
+    <div><div class="big-emoji" id="loadingEmoji">👻</div><p id="loadingText">Counting your ghosts…</p></div>
+  </div>
+
+  <footer>Built for <a href="https://www.netlify.com/unwrapped/" target="_blank" rel="noopener">Netlify Unwrapped 2026</a> with Netlify AI Gateway + Netlify Database · <a href="/ghost-report">Global Ghost Report</a></footer>
+
+  <script type="module" src="/js/create.js"></script>
+</body>
+</html>
