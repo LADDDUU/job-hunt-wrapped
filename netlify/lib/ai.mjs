@@ -11,22 +11,47 @@ function anthropic() {
   return client;
 }
 
-/** Sends one prompt and returns the parsed JSON object from the reply. */
-async function askJson({ system, user, maxTokens = 1200 }) {
+/** Sends one prompt and returns the parsed JSON object from the reply. Retries once on bad JSON. */
+async function askJson({ system, user, maxTokens = 3000 }) {
   if (globalThis.__JHW_AI__) return globalThis.__JHW_AI__({ system, user });
-  const msg = await anthropic().messages.create({
-    model: MODEL,
-    max_tokens: maxTokens,
-    system,
-    messages: [{ role: "user", content: user }],
-  });
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const text = await callModel({ system, user, maxTokens });
+      return extractJson(text);
+    } catch (err) {
+      lastErr = err;
+      if (err?.status && err.status !== 400) throw err; // API/network errors: don't burn a retry
+    }
+  }
+  throw lastErr;
+}
+
+let thinkingParamSupported = true;
+async function callModel({ system, user, maxTokens }) {
+  const base = { model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] };
+  let msg;
+  try {
+    // We want fast, direct JSON: switch off extended thinking, which otherwise eats the token budget.
+    msg = await anthropic().messages.create(thinkingParamSupported ? { ...base, thinking: { type: "disabled" } } : base);
+  } catch (err) {
+    if (thinkingParamSupported && err?.status === 400 && /thinking/i.test(String(err?.message))) {
+      thinkingParamSupported = false;
+      msg = await anthropic().messages.create(base);
+    } else throw err;
+  }
   const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  if (!text.includes("{")) {
+    const types = msg.content.map((b) => b.type).join(",");
+    throw new Error(`Model did not return JSON (stop=${msg.stop_reason}; blocks=${types})`);
+  }
+  return text;
+}
+
+function extractJson(text) {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
-  if (start === -1 || end <= start) {
-    const types = msg.content.map((b) => b.type).join(",");
-    throw new Error(`Model did not return JSON (stop=${msg.stop_reason}; blocks=${types}; text=${JSON.stringify(text.slice(0, 200))})`);
-  }
+  if (start === -1 || end <= start) throw new Error("No JSON object in reply");
   return JSON.parse(text.slice(start, end + 1));
 }
 
@@ -203,7 +228,7 @@ export async function parseNotes(text) {
   const raw = await askJson({
     system: PARSE_SYSTEM,
     user: `<notes>\n${text}\n</notes>\n\nJSON only.`,
-    maxTokens: 500,
+    maxTokens: 1500,
   });
   const n = (v, max = 5000) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
   return {
