@@ -1,0 +1,30 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { db } from "../lib/db.mjs";
+import { json } from "../lib/http.mjs";
+
+/** Diagnostics: is the database reachable, and is AI Gateway configured and answering? No secrets are returned. */
+export default async (req) => {
+  const env = {
+    ANTHROPIC_API_KEY: Boolean(process.env.ANTHROPIC_API_KEY),
+    ANTHROPIC_BASE_URL: Boolean(process.env.ANTHROPIC_BASE_URL),
+    NETLIFY_AI_GATEWAY_KEY: Boolean(process.env.NETLIFY_AI_GATEWAY_KEY),
+    NETLIFY_AI_GATEWAY_URL: Boolean(process.env.NETLIFY_AI_GATEWAY_URL),
+  };
+
+  let database = "ok";
+  try { await db().sql`SELECT 1`; } catch (e) { database = String(e?.message || e).slice(0, 200); }
+
+  const model = new URL(req.url).searchParams.get("model") || process.env.JHW_MODEL || "claude-haiku-5-5";
+  let ai;
+  const t0 = Date.now();
+  try {
+    const msg = await new Anthropic().messages.create({ model, max_tokens: 20, messages: [{ role: "user", content: "Say OK" }] });
+    ai = { ok: true, model, ms: Date.now() - t0, reply: msg.content?.[0]?.text?.slice(0, 40) };
+  } catch (e) {
+    ai = { ok: false, model, ms: Date.now() - t0, status: e?.status ?? null, error: String(e?.message || e).slice(0, 400) };
+  }
+
+  return json({ env, database, ai }, 200, { "cache-control": "no-store" });
+};
+
+export const config = { path: "/api/health", method: "GET" };
