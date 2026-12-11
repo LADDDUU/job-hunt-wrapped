@@ -158,7 +158,7 @@ export async function generateStory(input, derived) {
 /** Keeps only the expected keys, trims lengths, and fills any gap from the template story. */
 export function sanitizeStory(raw, input, derived) {
   const fb = fallbackStory(input, derived);
-  const t = (v, max, f) => cleanText(typeof v === "string" ? v : "", max) || f;
+  const t = (v, max, f) => cleanText(dropPersonal(typeof v === "string" ? v : ""), max) || f;
   const awardsIn = Array.isArray(raw?.awards) ? raw.awards.slice(0, 3) : [];
   const awards = fb.awards.map((f, i) => ({
     title: t(awardsIn[i]?.title, 40, f.title),
@@ -191,7 +191,7 @@ function sanitizeProfile(rawProfile, fallback, input) {
   const out = [];
   for (const item of list) {
     const prompt = PROFILE_PROMPTS.find((p) => p.toLowerCase() === String(item?.prompt || "").trim().toLowerCase());
-    const answer = scrub(cleanText(item?.answer, 140), input);
+    const answer = scrub(cleanText(dropPersonal(item?.answer || ""), 140), input);
     if (prompt && answer && !used.has(prompt)) {
       used.add(prompt);
       out.push({ prompt, answer });
@@ -203,6 +203,18 @@ function sanitizeProfile(rawProfile, fallback, input) {
     if (!used.has(f.prompt)) { used.add(f.prompt); out.push(f); }
   }
   return out;
+}
+
+// Jokes about the user's real love life don't belong on a shared card, so these sentences are removed.
+const PERSONAL_RE = /\b(ex|exes|ex-\w+|my girlfriend|my boyfriend|my wife|my husband|my partner|my mom|my mum|my dad|therapist|therapy)\b/i;
+export function dropPersonal(text) {
+  if (!text || !PERSONAL_RE.test(text)) return text;
+  return text
+    .split("\n")
+    .map((para) => (para.match(/[^.!?]+[.!?]*\s*/g) || [para]).filter((sent) => !PERSONAL_RE.test(sent)).join("").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /** Removes the user's own name and typed company from text that is shown anonymously. */
@@ -303,7 +315,7 @@ export async function generateLetter(w) {
     maxTokens: 1200,
   });
   const fb = fallbackLetter(w);
-  const t = (v, max, f) => (typeof v === "string" ? v.replace(/[<>]/g, "").trim().slice(0, max) : "") || f;
+  const t = (v, max, f) => (typeof v === "string" ? dropPersonal(v.replace(/[<>]/g, "")).trim().slice(0, max) : "") || f;
   return {
     to,
     greeting: t(raw?.greeting, 80, fb.greeting),
