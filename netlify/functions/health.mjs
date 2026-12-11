@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { db } from "../lib/db.mjs";
 import { json } from "../lib/http.mjs";
+import { parseNotes, generateStory } from "../lib/ai.mjs";
+import { validateWrapInput, derive } from "../lib/validate.mjs";
 
 /** Diagnostics: is the database reachable, and is AI Gateway configured and answering? No secrets are returned. */
 export default async (req) => {
@@ -28,7 +30,25 @@ export default async (req) => {
     ai = { ok: false, model, ms: Date.now() - t0, status: e?.status ?? null, error: String(e?.message || e).slice(0, 400) };
   }
 
-  return json({ env, database, ai }, 200, { "cache-control": "no-store" });
+  let full = null;
+  const which = q.get("full");
+  if (which) {
+    const t1 = Date.now();
+    try {
+      if (which === "parse") {
+        full = { ok: true, result: await parseNotes("Applied to around 45 companies since March. KPMG never replied. 5 interviews, 12 rejections. Longest wait about 7 weeks.") };
+      } else {
+        const input = validateWrapInput({ tone: "roast", applications: 64, heardBack: 22, rejections: 15, interviews: 7, offers: 1, longestWaitDays: 58, extras: { ghostedBy: "KPMG" } });
+        const story = await generateStory(input, derive(input));
+        full = { ok: true, intro: story.intro, personality: story.personality, verdict: story.verdict };
+      }
+    } catch (e) {
+      full = { ok: false, error: String(e?.message || e).slice(0, 500), status: e?.status ?? null };
+    }
+    full.ms = Date.now() - t1;
+  }
+
+  return json({ env, database, ai, full }, 200, { "cache-control": "no-store" });
 };
 
 export const config = { path: "/api/health", method: "GET" };
