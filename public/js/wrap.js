@@ -1,5 +1,6 @@
 import { h, fmt, countUp, toast, getDeleteToken, clearDeleteToken } from "./common.js";
 import { drawShareCard } from "./share-card.js";
+import { profileCard, statsFromWrap } from "./profile-card.js";
 
 const stage = document.getElementById("stage");
 const id = location.pathname.split("/").filter(Boolean).pop();
@@ -30,6 +31,7 @@ async function init() {
     );
     return;
   }
+  if (getDeleteToken(data.id) && data.publicId) { try { localStorage.setItem("jhw-my-public", data.publicId); } catch {} }
   const who = data.displayName ? `${data.displayName}'s` : "A";
   document.title = `${who} Job Hunt Wrapped 2026`;
   build();
@@ -165,6 +167,24 @@ function build() {
     ),
   });
 
+  // 7b. Dating profile
+  if (st.profile?.length) {
+    defs.push({
+      bg: "bg-pink",
+      light: true,
+      ms: 13000,
+      el: h("section", { class: "slide profile-slide" },
+        h("div", { class: "kicker anim-up d1" }, "If your job hunt had a dating profile"),
+        h("div", { class: "anim-up d2" }, profileCard({
+          personality: st.personality,
+          profile: st.profile,
+          stats: statsFromWrap(s),
+          name: data.displayName ? `${data.displayName}, open to work` : null,
+          tag: "Swipe right?",
+        }))),
+    });
+  }
+
   // 8. Verdict
   defs.push({
     bg: roast ? "bg-pink" : "bg-lime",
@@ -191,13 +211,13 @@ function build() {
   let holdTimer = null;
   let held = false;
   stage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button, a, .summary")) return;
+    if (e.target.closest("button, a, .summary, .pcard")) return;
     held = false;
     holdTimer = setTimeout(() => { held = true; setPaused(true); }, 260);
   });
   stage.addEventListener("pointerup", (e) => {
     clearTimeout(holdTimer);
-    if (e.target.closest("button, a, .summary")) return;
+    if (e.target.closest("button, a, .summary, .pcard")) return;
     if (held) { setPaused(false); return; }
     const rect = stage.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width / 3) go(current - 1); else go(current + 1);
@@ -238,15 +258,33 @@ function summarySlide() {
       } }, "📤 Share")
     : null;
 
+  const rx = data.reactions || { ghosted: 0, felt: 0, iconic: 0 };
+  const rxTotal = rx.ghosted + rx.felt + rx.iconic;
+  const feltLine = data.inDeck
+    ? h("div", { class: "felt-line" }, rxTotal
+        ? `💘 ${fmt(rxTotal)} ${rxTotal === 1 ? "person" : "people"} reacted to your profile: 👻 ${fmt(rx.ghosted)} · 🫂 ${fmt(rx.felt)} · 🔥 ${fmt(rx.iconic)}`
+        : "💘 Your anonymous profile is now in the swipe deck. Check back to see who felt your pain.")
+    : null;
+
+  const letterTarget = data.extras?.ghostedBy || "the job market";
+  const letterBtn = data.letter
+    ? h("button", { class: "btn btn-dark full", onclick: () => showLetter(data.letter) }, `💌 Read ${data.displayName ? data.displayName + "'s" : "the"} breakup letter`)
+    : canDelete
+      ? h("button", { class: "btn btn-dark full", onclick: writeLetter }, `💌 Write a breakup letter to ${letterTarget}`)
+      : null;
+
   return h("section", { class: "slide summary" },
     h("div", { class: "kicker" }, "That's a wrap"),
     card,
+    feltLine,
     h("div", { class: "share-btns" },
       h("button", { class: "btn btn-primary", onclick: downloadCard, id: "dlBtn" }, "⬇️ Story image"),
       shareBtn || h("button", { class: "btn btn-primary", onclick: () => copy(shareUrl) }, "🔗 Copy link"),
       shareBtn ? h("button", { class: "btn btn-ghost", onclick: () => copy(shareUrl) }, "🔗 Copy link") : null,
       h("button", { class: "btn btn-ghost", onclick: () => go(0) }, "↺ Replay"),
-      h("a", { class: "btn btn-dark full", href: "/ghost-report" }, "👻 See the Global Ghost Report"),
+      letterBtn,
+      h("a", { class: "btn btn-dark full", href: "/swipe" }, "💘 Swipe other hunters"),
+      h("a", { class: "btn btn-ghost full", href: "/ghost-report" }, "👻 See the Global Ghost Report"),
       h("a", { class: "btn btn-ghost full", href: "/#make" }, "Make your own →")),
     h("div", { class: "small-links" },
       h("span", {}, `👀 ${fmt(data.views)} view${data.views === 1 ? "" : "s"}${data.aiGenerated ? "" : " · classic mode"}`),
@@ -367,4 +405,66 @@ async function removeWrap() {
   } else {
     toast((await res.json().catch(() => ({}))).error || "Couldn't delete it");
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Breakup letter                                                      */
+/* ------------------------------------------------------------------ */
+
+function modal() {
+  let m = document.getElementById("letterModal");
+  if (!m) {
+    m = h("div", { class: "modal", id: "letterModal", role: "dialog", "aria-modal": "true", "aria-label": "Breakup letter", onclick: (e) => { if (e.target === m) closeLetter(); } });
+    document.body.append(m);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLetter(); });
+  }
+  return m;
+}
+function closeLetter() {
+  document.getElementById("letterModal")?.classList.remove("show");
+}
+
+async function writeLetter() {
+  const m = modal();
+  setPaused(true);
+  m.replaceChildren(h("div", { class: "letter writing" }, h("div", {}, h("div", { class: "big" }, "💌"), h("p", {}, "Writing your breakup letter…"), h("p", { style: "color:#6b6380; font-size:14px" }, "Choosing the pettiest words."))));
+  m.classList.add("show");
+  try {
+    const res = await fetch(`/api/wrap/${data.id}/letter`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ deleteToken: getDeleteToken(data.id) }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || "Couldn't write the letter.");
+    data.letter = j.letter;
+    data.rewritesLeft = j.rewritesLeft;
+    showLetter(j.letter);
+    // Swap the summary button to "read" now that a letter exists.
+    const idx = slides.length - 1;
+    const fresh = summarySlide();
+    slides[idx].el.replaceWith(fresh);
+    slides[idx].el = fresh;
+    fresh.classList.add("active");
+  } catch (err) {
+    m.replaceChildren(h("div", { class: "letter" }, h("button", { class: "close", onclick: closeLetter, "aria-label": "Close" }, "✕"), h("h3", {}, "The letter got lost in the mail"), h("p", {}, err.message)));
+  }
+}
+
+function showLetter(letter) {
+  const m = modal();
+  setPaused(true);
+  const isOwner = Boolean(getDeleteToken(data.id));
+  const paragraphs = String(letter.body || "").split(/\n\s*\n|\n/).filter(Boolean).map((t) => h("p", {}, t));
+  const shareText = `${letter.greeting}\n\n${letter.body}\n\n${letter.signoff}\n\nP.S. ${letter.ps}\n\nWrite yours: ${location.origin}`;
+  m.replaceChildren(h("div", { class: "letter" },
+    h("button", { class: "close", onclick: closeLetter, "aria-label": "Close" }, "✕"),
+    h("div", { class: "stamp", "aria-hidden": "true" }, "💔"),
+    h("div", { class: "to", style: "margin-top:14px" }, `A breakup letter to ${letter.to}`),
+    h("h3", {}, letter.greeting),
+    paragraphs,
+    h("div", { class: "sign" }, letter.signoff),
+    letter.ps ? h("div", { class: "ps" }, `P.S. ${letter.ps}`) : null,
+    h("div", { class: "actions" },
+      h("button", { class: "btn btn-primary", onclick: () => copy(shareText) }, "📋 Copy letter"),
+      isOwner && (data.rewritesLeft ?? 1) > 0
+        ? h("button", { class: "btn btn-ghost", style: "color:#1d1a28; border-color:#d9cfe9", onclick: writeLetter }, "↻ Rewrite")
+        : h("button", { class: "btn btn-ghost", style: "color:#1d1a28; border-color:#d9cfe9", onclick: closeLetter }, "Close"))));
+  m.classList.add("show");
 }

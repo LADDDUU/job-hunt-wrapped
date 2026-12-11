@@ -18,7 +18,7 @@
   <div class="wrap">
     <nav class="nav">
       <a class="logo" href="/"><span class="logo-mark">🎁</span> Job Hunt Wrapped</a>
-      <div class="nav-links"><a href="/ghost-report">👻 Ghost Report</a></div>
+      <div class="nav-links" style="display:flex; gap:8px"><a href="/swipe">💘 Swipe</a><a href="/ghost-report">👻 Report</a></div>
     </nav>
 
     <header class="hero">
@@ -27,19 +27,20 @@
         <div class="sticker" style="--r:-7deg; right:16%; top:210px; background:var(--lime); animation-delay:-2s">"We'll keep your CV on file"<small>you, 46 times</small></div>
         <div class="sticker" style="--r:4deg; right:4%; top:330px; background:var(--cyan); animation-delay:-4s">🎉 Offer!<small>finally</small></div>
       </div>
+      <div class="pill-tag" style="display:inline-block; background:var(--pink); color:var(--ink); font-weight:800; padding:8px 14px; border-radius:999px; margin-bottom:18px; transform:rotate(-2deg)">💔 It's not you. It's them.</div>
       <h1>Your job hunt,<br /><span class="hl">Wrapped.</span></h1>
-      <p class="lead">All those applications, ghostings and "unfortunately"s deserve a recap. Turn your 2026 job search into a story you can share, laugh at and learn from.</p>
+      <p class="lead">All those matches, ghostings and "unfortunately"s deserve a recap. Get your job hunt's dating profile, write a breakup letter to the company that ghosted you, and swipe through hunters who get it.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#make">Wrap my year →</a>
-        <a class="btn btn-ghost" href="/ghost-report">See the Global Ghost Report</a>
+        <a class="btn btn-ghost" href="/swipe">💘 Swipe the hunters</a>
       </div>
       <div class="live-strip" id="liveStrip" aria-live="polite"></div>
     </header>
 
     <section class="how" aria-label="How it works">
       <div class="how-card" style="background:var(--lime)"><div class="n">01</div><h3>Drop your numbers</h3><p>Type them in, or paste your messy tracker and AI fills the form for you.</p></div>
-      <div class="how-card" style="background:var(--pink)"><div class="n">02</div><h3>Roast or hype?</h3><p>Pick your mood. Get a funny tap-through story of your year.</p></div>
-      <div class="how-card" style="background:var(--cyan)"><div class="n">03</div><h3>Share + compare</h3><p>See how you stack up against every other hunter. Download your story card.</p></div>
+      <div class="how-card" style="background:var(--pink)"><div class="n">02</div><h3>Roast or hype?</h3><p>Get a funny story of your year, your job hunt's dating profile, and a breakup letter to your ghoster.</p></div>
+      <div class="how-card" style="background:var(--cyan)"><div class="n">03</div><h3>Swipe + compare</h3><p>Swipe through anonymous hunters, react to their profiles, and see who felt your pain.</p></div>
     </section>
 
     <section class="panel" id="make">
@@ -84,7 +85,7 @@
           <div class="field" style="grid-column:1/-1"><label for="proudestMoment">Proudest moment of the hunt</label><input id="proudestMoment" name="proudestMoment" maxlength="140" placeholder="Got through a 5-round case interview on 3 hours of sleep" /></div>
         </div>
 
-        <label class="check"><input type="checkbox" id="includeInReport" checked /><span>Add my <b>anonymous numbers</b> to the Global Ghost Report so others can see they're not alone. Names and text are never shown there.</span></label>
+        <label class="check"><input type="checkbox" id="includeInReport" checked /><span>Add my <b>anonymous profile</b> to the swipe deck and the Global Ghost Report. Only your numbers and the AI-written profile are shown, never your name or what you typed.</span></label>
 
         <div class="form-error" id="formError" role="alert"></div>
         <div class="submit-row">

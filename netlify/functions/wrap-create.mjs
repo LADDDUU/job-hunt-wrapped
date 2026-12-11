@@ -37,12 +37,12 @@ export default async (req) => {
       try {
         await db().sql`
           INSERT INTO wraps (
-            id, tone, display_name, target_role,
+            id, public_id, tone, display_name, target_role,
             applications, heard_back, rejections, interviews, offers, ghosted,
             longest_wait_days, months_searching, extras, story, personality,
             ai_generated, include_in_report, delete_token_hash
           ) VALUES (
-            ${id}, ${input.tone}, ${input.displayName}, ${input.targetRole},
+            ${id}, ${shortId(12)}, ${input.tone}, ${input.displayName}, ${input.targetRole},
             ${input.applications}, ${input.heardBack}, ${input.rejections}, ${input.interviews}, ${input.offers}, ${input.ghosted},
             ${input.longestWaitDays}, ${input.monthsSearching}, ${JSON.stringify(input.extras)}::jsonb, ${JSON.stringify(story)}::jsonb, ${story.personality.title},
             ${aiGenerated}, ${input.includeInReport}, ${deleteHash}

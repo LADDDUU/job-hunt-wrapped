@@ -95,7 +95,8 @@ function render(g) {
       h("li", {}, h("span", { class: "e" }, "⏳"), h("div", {}, `Longest wait for a single reply: ${fmt(t.longest_wait)} days`)),
       h("li", {}, h("span", { class: "e" }, "🙅"), h("div", {}, `${fmt(t.rejections)} rejections survived, collectively`)),
       h("li", {}, h("span", { class: "e" }, "🏆"), h("div", {}, `${fmt(t.hunters_with_offer)} of ${fmt(t.hunters)} hunters landed at least one offer`)),
-      h("li", {}, h("span", { class: "e" }, "🔥"), h("div", {}, `${fmt(t.roasted)} chose to get roasted, ${fmt(t.hyped)} chose the hype`))));
+      h("li", {}, h("span", { class: "e" }, "🔥"), h("div", {}, `${fmt(t.roasted)} chose to get roasted, ${fmt(t.hyped)} chose the hype`)),
+      h("li", {}, h("span", { class: "e" }, "🫂"), h("div", {}, `${fmt(t.reactions || 0)} reactions sent in the swipe deck`))));
 
   root.replaceChildren(
     kpis,

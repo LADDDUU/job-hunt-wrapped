@@ -21,6 +21,10 @@ export default async () => {
         COUNT(*) FILTER (WHERE tone = 'hype')::int      AS hyped
       FROM wraps WHERE include_in_report`;
 
+    const [rx] = await d.sql`SELECT COUNT(*)::int AS reactions, COUNT(*) FILTER (WHERE kind = 'felt')::int AS felt FROM reactions`;
+    totals.reactions = rx.reactions;
+    totals.felt = rx.felt;
+
     const personalities = await d.sql`
       SELECT personality AS title, COUNT(*)::int AS count
       FROM wraps WHERE include_in_report AND personality IS NOT NULL

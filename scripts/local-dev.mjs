@@ -29,6 +29,9 @@ globalThis.__JHW_AI__ = async ({ system, user }) => {
   }
   const d = JSON.parse(user.match(/<user_data>([\s\S]*)<\/user_data>/)[1]);
   const roast = d.mode === "ROAST";
+  if (system.includes("breakup letter")) {
+    return { greeting: `Dear ${d.to},`, body: `It's been ${d.longest_wait_days} days. I checked my inbox more than my bank account.\n\nI sent ${d.applications_sent} applications this year and you couldn't send one line back. I'm not angry. I'm just updating my LinkedIn headline.`, signoff: `Never yours,\n${d.writer_name || "Me"}`, ps: "I saw you reposted the role. Bold." };
+  }
   return {
     intro: roast ? "You treated LinkedIn like a slot machine and kept pulling the lever." : "You kept showing up, even on the days the inbox stayed empty.",
     applications_line: `${d.applications_sent} applications. Your cover letter template has seen things.`,
@@ -45,6 +48,11 @@ globalThis.__JHW_AI__ = async ({ system, user }) => {
       ? `You applied with the energy of someone whose rent is due and the patience of a monk. ${d.ghost_rate_percent}% ghosted is not a statistic, it is a lifestyle. Recruiters owe you a fruit basket.`
       : `${d.applications_sent} applications is ${d.applications_sent} times you bet on yourself. The market was loud with silence and you kept going. That grit is exactly what your next team needs.`,
     takeaway: "Send a short follow-up 7 days after applying. One line, one specific reason. It beats 20 blind applications.",
+    profile: [
+      { prompt: "My biggest red flag as a candidate", answer: "I call every rejection email 'closure' and frame it." },
+      { prompt: "I'm looking for", answer: `Someone who replies in less than ${d.longest_wait_days ?? 30} days. Standards are low.` },
+      { prompt: "Together we could", answer: "finally turn 'we'll keep your CV on file' into an actual file." },
+    ],
     headline: roast ? `${d.applications_sent} applications, ${d.ghost_rate_percent}% ghosted, still standing` : `${d.applications_sent} shots taken, ready for 2027`,
   };
 };
@@ -70,7 +78,7 @@ http
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const request = new Request(url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks) });
-      const response = await route.handler(request, { params });
+      const response = await route.handler(request, { params, ip: req.socket.remoteAddress + (req.headers["x-test-ip"] || "") });
       res.writeHead(response.status, Object.fromEntries(response.headers));
       res.end(Buffer.from(await response.arrayBuffer()));
       return;
@@ -79,6 +87,7 @@ http
     if (path === "/") path = "/index.html";
     if (path.startsWith("/w/")) path = "/wrap.html";
     if (path === "/ghost-report") path = "/report.html";
+    if (path === "/swipe") path = "/swipe.html";
     try {
       const body = await readFile(join(root, "public", path));
       res.writeHead(200, { "content-type": types[extname(path)] || "application/octet-stream" }).end(body);

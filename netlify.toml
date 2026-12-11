@@ -11,6 +11,11 @@
   status = 200
 
 [[redirects]]
+  from = "/swipe"
+  to = "/swipe.html"
+  status = 200
+
+[[redirects]]
   from = "/ghost-report"
   to = "/report.html"
   status = 200

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swipe the hunters · Job Hunt Wrapped 2026</title>
+  <meta name="description" content="Swipe through anonymous job hunters' profiles from this season. React with Ghosted too, Felt that, or Iconic." />
+  <meta property="og:title" content="Swipe the hunters 💘 Job Hunt Wrapped" />
+  <meta property="og:description" content="Anonymous job-hunt profiles from this season. It's not you, it's them." />
+  <meta name="theme-color" content="#14111f" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="logo" href="/"><span class="logo-mark">🎁</span> Job Hunt Wrapped</a>
+      <div class="nav-links"><a href="/#make">Make yours →</a></div>
+    </nav>
+  </div>
+  <main class="swipe-wrap">
+    <header class="swipe-head">
+      <h1>Swipe the <span>hunters</span> 💘</h1>
+      <p>Anonymous job hunters from this season. Swipe right if you felt it, left to skip. They'll see how many people get it.</p>
+    </header>
+    <div class="deck" id="deck" aria-live="polite"></div>
+    <div class="react-bar" id="reactBar" hidden>
+      <button class="skip" data-kind="skip" aria-label="Skip">✕</button>
+      <button class="ghosted" data-kind="ghosted"><span>👻</span>Ghosted too</button>
+      <button class="felt" data-kind="felt"><span>🫂</span>Felt that</button>
+      <button class="iconic" data-kind="iconic"><span>🔥</span>Iconic</button>
+    </div>
+    <div class="deck-count" id="deckCount"></div>
+  </main>
+  <footer>Profiles are written by AI from anonymous numbers. Names and anything people typed are never shown here · <a href="/ghost-report">Global Ghost Report</a></footer>
+  <script type="module" src="/js/swipe.js"></script>
+</body>
+</html>

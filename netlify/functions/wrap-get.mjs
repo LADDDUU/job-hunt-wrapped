@@ -14,9 +14,14 @@ export default async (req, context) => {
       UPDATE wraps SET views = views + 1 WHERE id = ${id}
       RETURNING id, created_at, tone, display_name, target_role, applications, heard_back,
                 rejections, interviews, offers, ghosted, longest_wait_days, months_searching,
-                extras, story, ai_generated, views`;
+                extras, story, ai_generated, views, public_id, letter, include_in_report`;
     const w = rows[0];
     if (!w) return fail("Wrapped not found. It may have been deleted.", 404);
+
+    const reactionRows = await db().sql`
+      SELECT kind, COUNT(*)::int AS n FROM reactions WHERE public_id = ${w.public_id} GROUP BY kind`;
+    const reactions = { ghosted: 0, felt: 0, iconic: 0 };
+    for (const r of reactionRows) reactions[r.kind] = r.n;
 
     const ghostRate = w.applications > 0 ? w.ghosted / w.applications : 0;
 
@@ -68,6 +73,10 @@ export default async (req, context) => {
         aiGenerated: w.ai_generated,
         views: w.views,
         compare,
+        reactions,
+        inDeck: w.include_in_report,
+        publicId: w.public_id,
+        letter: w.letter || null,
       },
       200,
       { "cache-control": "no-store" }
