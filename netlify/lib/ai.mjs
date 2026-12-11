@@ -17,7 +17,6 @@ async function askJson({ system, user, maxTokens = 1200 }) {
   const msg = await anthropic().messages.create({
     model: MODEL,
     max_tokens: maxTokens,
-    temperature: 0.9,
     system,
     messages: [{ role: "user", content: user }],
   });

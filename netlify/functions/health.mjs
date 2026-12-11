@@ -14,11 +14,15 @@ export default async (req) => {
   let database = "ok";
   try { await db().sql`SELECT 1`; } catch (e) { database = String(e?.message || e).slice(0, 200); }
 
-  const model = new URL(req.url).searchParams.get("model") || process.env.JHW_MODEL || "claude-haiku-5-5";
+  const q = new URL(req.url).searchParams;
+  const model = q.get("model") || process.env.JHW_MODEL || "claude-haiku-5-5";
+  const extra = {};
+  if (q.get("temp")) extra.temperature = Number(q.get("temp"));
+  if (q.get("system")) extra.system = "You are a helpful assistant.";
   let ai;
   const t0 = Date.now();
   try {
-    const msg = await new Anthropic().messages.create({ model, max_tokens: 20, messages: [{ role: "user", content: "Say OK" }] });
+    const msg = await new Anthropic().messages.create({ model, max_tokens: 20, ...extra, messages: [{ role: "user", content: "Say OK" }] });
     ai = { ok: true, model, ms: Date.now() - t0, reply: msg.content?.[0]?.text?.slice(0, 40) };
   } catch (e) {
     ai = { ok: false, model, ms: Date.now() - t0, status: e?.status ?? null, error: String(e?.message || e).slice(0, 400) };
